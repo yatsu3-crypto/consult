@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>診察チェック — やまもと皮膚科</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F7F6F2;
+  --surface:  #FFFFFF;
+  --border:   rgba(0,0,0,0.09);
+  --border2:  rgba(0,0,0,0.15);
+  --text1:    #1A1A18;
+  --text2:    #6B6B65;
+  --text3:    #A8A8A0;
+  --green:    #1A7A42;
+  --green-bg: #EAF7EF;
+  --green-b:  #A8DDB8;
+  --amber:    #92400E;
+  --amber-bg: #FEF3C7;
+  --amber-b:  #FCD34D;
+  --blue:     #1A5EA8;
+  --blue-bg:  #EAF1FB;
+  --red:      #991B1B;
+  --mono:     'DM Mono', monospace;
+  --sans:     'Noto Sans JP', sans-serif;
+  --r-sm:     8px;
+  --r-md:     12px;
+  --r-lg:     18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text1);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100dvh;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 16px 20px 12px;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.clinic-name {
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: 0.03em;
+}
+.header-center {
+  text-align: center;
+}
+.header-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text1);
+}
+.today-label {
+  font-size: 11px;
+  color: var(--text2);
+  font-family: var(--mono);
+}
+.pt-badge {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 0.5px solid var(--green-b);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mono);
+}
+
+/* ── TAB BAR ── */
+.tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border);
+  padding: 0 8px;
+}
+.tab {
+  flex: 1;
+  padding: 10px 4px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: color .15s, border-color .15s;
+}
+.tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+/* ── MAIN ── */
+main {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── PROGRESS BAR ── */
+.progress-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.progress-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.progress-big {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text1);
+  line-height: 1;
+}
+.progress-of {
+  font-size: 13px;
+  color: var(--text2);
+  font-family: var(--mono);
+}
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 4px;
+  transition: width .3s cubic-bezier(.4,0,.2,1);
+}
+.progress-fill.zero { background: var(--border2); }
+
+/* ── CHECK ITEMS ── */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.check-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, border-color .12s, transform .1s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.check-btn:active { transform: scale(0.985); }
+.check-btn.done {
+  background: var(--green-bg);
+  border-color: var(--green-b);
+}
+
+.check-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+  background: var(--bg);
+}
+.check-btn.done .check-circle {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.check-text { flex: 1; }
+.check-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text1);
+  line-height: 1.3;
+}
+.check-btn.done .check-label { color: var(--green); }
+.check-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.check-btn.done .check-sub { color: var(--green); opacity: .75; }
+
+/* ── SAVE BUTTON ── */
+.save-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--green);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--sans);
+  border: none;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: background .15s, transform .1s;
+  margin-bottom: 10px;
+}
+.save-btn:active { transform: scale(0.985); background: #155e35; }
+.save-btn.done-flash { background: #155e35; }
+
+.next-btn {
+  width: 100%;
+  padding: 12px;
+  background: none;
+  color: var(--text2);
+  font-size: 14px;
+  font-family: var(--sans);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: background .12s;
+}
+.next-btn:active { background: var(--border); }
+
+/* ── TODAY RATE ── */
+.rate-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 13px;
+  color: var(--text2);
+}
+.rate-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text1);
+}
+
+/* ── STATS GRID ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 26px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text1);
+  line-height: 1;
+}
+.stat-lbl {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 5px;
+  line-height: 1.3;
+}
+
+/* ── BAR CHART ── */
+.section-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 4px;
+}
+.bar-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-label {
+  font-size: 12px;
+  color: var(--text2);
+  width: 72px;
+  flex-shrink: 0;
+  text-align: right;
+  line-height: 1.3;
+}
+.bar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--bg);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+  border: 0.5px solid var(--border);
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+  background: var(--green);
+  min-width: 0;
+}
+.bar-fill.warn { background: var(--amber-bg); }
+.bar-pct {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--green);
+}
+.bar-pct.warn { color: var(--amber); }
+.bar-fill.zero { background: transparent; }
+.bar-pct.zero { color: var(--text3); }
+
+/* ── CALENDAR ── */
+.cal-wrap { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 12px; }
+.cal-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.cal-dow { font-size: 11px; color: var(--text3); text-align: center; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-cell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
+.cal-cell.has-data { color: var(--text2); }
+.cal-cell.full  { background: var(--green);    color: #fff; font-weight: 700; }
+.cal-cell.high  { background: #6fcf97;         color: #0a3d20; font-weight: 500; }
+.cal-cell.mid   { background: var(--amber-bg); color: var(--amber); }
+.cal-cell.low   { background: #fde8e8;         color: var(--red); }
+.cal-cell.today { box-shadow: inset 0 0 0 2px var(--blue); }
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text2);
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.empty-msg {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--text3);
+  font-size: 14px;
+}
+
+/* ── SATISFACTION NOTE ── */
+.sat-note {
+  background: var(--blue-bg);
+  border: 0.5px solid #B5D4F4;
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--blue);
+  line-height: 1.6;
+}
+.sat-note strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="clinic-name">やまもと皮膚科</div>
+    <div class="clinic-name">漢方クリニック</div>
+  </div>
+  <div class="header-center">
+    <div class="header-title">診察チェック</div>
+    <div class="today-label" id="today-label"></div>
+  </div>
+  <div class="pt-badge" id="pt-badge">1人目</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('check')">診察チェック</button>
+  <button class="tab" onclick="switchTab('today')">本日集計</button>
+  <button class="tab" onclick="switchTab('monthly')">月次</button>
+</div>
+
+<main>
+
+<!-- ===== CHECK VIEW ===== -->
+<div id="view-check" class="view active">
+
+  <div class="progress-card">
+    <div class="progress-nums">
+      <span class="progress-big" id="prog-done">0</span>
+      <span class="progress-of">/5</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill zero" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="check-list" id="check-list"></div>
+
+  <button class="save-btn" id="save-btn" onclick="saveAndNext()">記録して次の患者へ</button>
+  <button class="next-btn" onclick="skipAndNext()">スキップ（未記録で次へ）</button>
+
+  <div class="rate-pill">
+    <span>本日の全達成率</span>
+    <span class="rate-value" id="today-rate-check">—</span>
+  </div>
+
+</div>
+
+<!-- ===== TODAY VIEW ===== -->
+<div id="view-today" class="view">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="t-total">0</div>
+      <div class="stat-lbl">診察<br>人数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="t-perfect">0</div>
+      <div class="stat-lbl">5項目<br>全達成</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="t-rate">—</div>
+      <div class="stat-lbl">全達成率</div>
+    </div>
+  </div>
+
+  <div class="section-title">項目別 達成率（本日）</div>
+  <div class="bar-rows" id="today-bars"></div>
+
+  <div class="sat-note" id="sat-note-today"></div>
+</div>
+
+<!-- ===== MONTHLY VIEW ===== -->
+<div id="view-monthly" class="view">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="m-days">0</div>
+      <div class="stat-lbl">診療<br>日数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="m-pts">0</div>
+      <div class="stat-lbl">累計<br>患者数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="m-rate">—</div>
+      <div class="stat-lbl">全達成率</div>
+    </div>
+  </div>
+
+  <div class="section-title">項目別 達成率（今月）</div>
+  <div class="bar-rows" id="monthly-bars"></div>
+
+  <div class="section-title">カレンダー</div>
+  <div class="cal-wrap">
+    <div class="cal-header" id="cal-header"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="legend" style="margin-top:10px">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>100%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#6fcf97"></div>80%+</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber-bg);border:0.5px solid var(--amber-b)"></div>60%+</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fde8e8"></div>60%未満</div>
+    </div>
+  </div>
+
+  <div class="sat-note" id="sat-note-monthly"></div>
+</div>
+
+</main>
+
+<script>
+const ITEMS = [
+  { id:'name', label:'名前を呼ぶ',      sub:'入室時に「○○さん」と声をかける' },
+  { id:'diag', label:'診断名を説明する', sub:'「なぜこうなったか」を一言添える' },
+  { id:'prog', label:'見通しを伝える',   sub:'「○週間で改善します」など' },
+  { id:'rx',   label:'薬の説明をする',   sub:'薬名・使い方を一言伝える' },
+  { id:'gaze', label:'目を見て話す',     sub:'カルテ入力は退室後にまとめて' },
+];
+
+const KEY = 'consult_checker_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || { records: [] }; }
+  catch(e) { return { records: [] }; }
+}
+function persist(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+let data = load();
+let checks = {};
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function todayRecs() { return data.records.filter(r => r.date === todayStr()); }
+
+function countDone() { return ITEMS.filter(item => checks[item.id]).length; }
+
+/* ── Render checklist ── */
+function renderChecklist() {
+  const list = document.getElementById('check-list');
+  list.innerHTML = '';
+  ITEMS.forEach(item => {
+    const done = !!checks[item.id];
+    const btn = document.createElement('button');
+    btn.className = 'check-btn' + (done ? ' done' : '');
+    btn.innerHTML = `
+      <div class="check-circle">
+        ${done ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8.5L6.5 12L13 5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>` : ''}
+      </div>
+      <div class="check-text">
+        <div class="check-label">${item.label}</div>
+        <div class="check-sub">${item.sub}</div>
+      </div>`;
+    btn.onclick = () => { checks[item.id] = !checks[item.id]; renderChecklist(); };
+    list.appendChild(btn);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = countDone();
+  const pct = Math.round(done / ITEMS.length * 100);
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'progress-fill' + (done === 0 ? ' zero' : '');
+  document.getElementById('prog-done').textContent = done;
+
+  const recs = todayRecs();
+  const ptNum = recs.length + 1;
+  document.getElementById('pt-badge').textContent = ptNum + '人目';
+
+  if (recs.length > 0) {
+    const perfect = recs.filter(r => r.score === ITEMS.length).length;
+    document.getElementById('today-rate-check').textContent = Math.round(perfect / recs.length * 100) + '%';
+  } else {
+    document.getElementById('today-rate-check').textContent = '—';
+  }
+}
+
+function saveRecord(score, detail) {
+  data.records.push({ date: todayStr(), score, detail, ts: Date.now() });
+  persist(data);
+}
+
+function saveAndNext() {
+  const detail = {};
+  ITEMS.forEach(item => { detail[item.id] = !!checks[item.id]; });
+  saveRecord(countDone(), detail);
+  checks = {};
+  renderChecklist();
+  const btn = document.getElementById('save-btn');
+  btn.textContent = '✓ 記録しました';
+  btn.classList.add('done-flash');
+  setTimeout(() => { btn.textContent = '記録して次の患者へ'; btn.classList.remove('done-flash'); }, 900);
+}
+
+function skipAndNext() {
+  checks = {};
+  renderChecklist();
+}
+
+/* ── Render bars ── */
+function renderBars(elId, recs) {
+  const el = document.getElementById(elId);
+  if (!recs.length) { el.innerHTML = '<div class="empty-msg">まだ記録がありません</div>'; return; }
+  el.innerHTML = ITEMS.map(item => {
+    const cnt = recs.filter(r => r.detail && r.detail[item.id]).length;
+    const pct = Math.round(cnt / recs.length * 100);
+    const warn = pct < 70;
+    const zero = pct === 0;
+    const shortLabel = item.label.replace('する','').replace('を呼ぶ','').replace('を伝える','');
+    return `<div class="bar-row">
+      <span class="bar-label">${shortLabel}</span>
+      <div class="bar-track">
+        <div class="bar-fill${warn?' warn':''}${zero?' zero':''}" style="width:${pct}%"></div>
+        <span class="bar-pct${warn?' warn':''}${zero?' zero':''}">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Sat note ── */
+function satNote(recs, elId) {
+  const el = document.getElementById(elId);
+  if (!recs.length) { el.style.display = 'none'; return; }
+  const worst = ITEMS.map(item => {
+    const cnt = recs.filter(r => r.detail && r.detail[item.id]).length;
+    return { label: item.label, pct: Math.round(cnt / recs.length * 100) };
+  }).sort((a,b) => a.pct - b.pct)[0];
+  if (worst.pct < 80) {
+    el.style.display = 'block';
+    el.innerHTML = `<strong>改善ヒント：</strong>「${worst.label}」の達成率が ${worst.pct}% です。次の診察から意識してみてください。`;
+  } else {
+    el.style.display = 'block';
+    el.innerHTML = `<strong>すべての項目が80%以上！</strong> 高い達成率を維持しています。`;
+  }
+}
+
+/* ── Today tab ── */
+function renderToday() {
+  const recs = todayRecs();
+  const perfect = recs.filter(r => r.score === ITEMS.length).length;
+  document.getElementById('t-total').textContent = recs.length;
+  document.getElementById('t-perfect').textContent = perfect;
+  document.getElementById('t-rate').textContent = recs.length ? Math.round(perfect / recs.length * 100) + '%' : '—';
+  renderBars('today-bars', recs);
+  satNote(recs, 'sat-note-today');
+}
+
+/* ── Monthly tab ── */
+function renderMonthly() {
+  const now = new Date();
+  const yr = now.getFullYear(), mo = now.getMonth();
+  const prefix = yr + '-' + String(mo+1).padStart(2,'0') + '-';
+  const recs = data.records.filter(r => r.date.startsWith(prefix));
+  const days = [...new Set(recs.map(r => r.date))];
+  const perfect = recs.filter(r => r.score === ITEMS.length).length;
+
+  document.getElementById('m-days').textContent = days.length;
+  document.getElementById('m-pts').textContent = recs.length;
+  document.getElementById('m-rate').textContent = recs.length ? Math.round(perfect / recs.length * 100) + '%' : '—';
+
+  renderBars('monthly-bars', recs);
+  satNote(recs, 'sat-note-monthly');
+
+  // Calendar
+  const MONTHS_JP = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const DAYS_JP = ['日','月','火','水','木','金','土'];
+  const header = document.getElementById('cal-header');
+  header.innerHTML = DAYS_JP.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+  const firstDay = new Date(yr, mo, 1).getDay();
+  const daysInMonth = new Date(yr, mo+1, 0).getDate();
+  const todayD = now.getDate();
+
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = prefix + String(d).padStart(2,'0');
+    const dayRecs = data.records.filter(r => r.date === ds);
+    let cls = '';
+    if (dayRecs.length) {
+      const p = Math.round(dayRecs.filter(r => r.score === ITEMS.length).length / dayRecs.length * 100);
+      cls = ' has-data' + (p === 100 ? ' full' : p >= 80 ? ' high' : p >= 60 ? ' mid' : ' low');
+    }
+    const isToday = d === todayD ? ' today' : '';
+    html += `<div class="cal-cell${cls}${isToday}">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+/* ── Tab switching ── */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['check','today','monthly'][i] === name);
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (name === 'today') renderToday();
+  if (name === 'monthly') renderMonthly();
+}
+
+/* ── Header date ── */
+function initHeader() {
+  const d = new Date();
+  const DAYS = ['日','月','火','水','木','金','土'];
+  document.getElementById('today-label').textContent =
+    `${d.getMonth()+1}/${d.getDate()}（${DAYS[d.getDay()]}）`;
+}
+
+initHeader();
+renderChecklist();
+</script>
+</body>
+</html>
